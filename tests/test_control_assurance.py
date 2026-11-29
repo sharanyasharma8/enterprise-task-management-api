@@ -45,7 +45,7 @@ async def test_viewer_cannot_update_task_and_denial_is_not_audited(
     client, register_user, db_session_maker
 ):
     """A viewer cannot mutate task content or create a success-shaped audit event."""
-    owner_body, owner_headers = await register_user(email="control-owner@example.com")
+    _, owner_headers = await register_user(email="control-owner@example.com")
     viewer_body, viewer_headers = await register_user(email="control-viewer@example.com")
     project_id = await _create_project(client, owner_headers)
     task_id = await _create_task(client, project_id, owner_headers)

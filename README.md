@@ -18,7 +18,7 @@ A production-grade, async task management backend built with FastAPI, PostgreSQL
 
 ## Architecture
 
-The codebase follows a **feature-layered, Repository + Service architecture** with dependency injection via FastAPI's `Depends`:
+The codebase follows a feature-layered, Repository + Service architecture with dependency injection via FastAPI's `Depends`:
 
 ```
 API layer (FastAPI routers)
@@ -60,13 +60,13 @@ flowchart TD
 
 ### Design decisions
 
-- **Repository + Service pattern**: repositories contain only persistence logic (queries, inserts, updates); services own business rules, authorization checks, cache invalidation, and orchestration. Routers stay thin — they parse input, call a service, and shape the response.
-- **RBAC has two layers**: a global `UserRole` (`admin` / `manager` / `member`) and a project-scoped `ProjectMemberRole` (`owner` / `contributor` / `viewer`). Admins bypass project-level checks; managers can edit content anywhere; regular members are gated by their project membership role.
-- **JWT access + refresh with rotation**: refresh tokens are persisted (by `jti`) so they can be revoked; every refresh call revokes the used token and issues a new pair (rotation), preventing replay of a stolen refresh token after its first reuse.
-- **Cross-dialect UUID type** (`app/db/types.py`): a `TypeDecorator` stores native `UUID` on PostgreSQL and falls back to `CHAR(36)` elsewhere, so the exact same models run against PostgreSQL in production and SQLite in the test suite — no test-only model duplication.
-- **Read-through Redis caching** for expensive/frequently-read project and task data, invalidated explicitly by the service layer on writes (cache-aside pattern).
-- **Append-only task activity log** (`task_activities`) separate from the global `audit_logs` table: the former is a user-facing history feed per task; the latter is an internal, admin-facing security/compliance trail across all resource types.
-- **Centralized exception hierarchy** (`AppError` and subclasses) mapped to HTTP status codes in one place, so route handlers raise domain errors (`NotFoundError`, `ConflictError`, ...) instead of constructing `HTTPException` ad hoc.
+- Repository + Service pattern: repositories contain only persistence logic (queries, inserts, updates); services own business rules, authorization checks, cache invalidation, and orchestration. Routers stay thin — they parse input, call a service, and shape the response.
+- RBAC has two layers: a global `UserRole` (`admin` / `manager` / `member`) and a project-scoped `ProjectMemberRole` (`owner` / `contributor` / `viewer`). Admins bypass project-level checks; managers can edit content anywhere; regular members are gated by their project membership role.
+- JWT access + refresh with rotation: refresh tokens are persisted (by `jti`) so they can be revoked; every refresh call revokes the used token and issues a new pair (rotation), preventing replay of a stolen refresh token after its first reuse.
+- Cross-dialect UUID type (`app/db/types.py`): a `TypeDecorator` stores native `UUID` on PostgreSQL and falls back to `CHAR(36)` elsewhere, so the exact same models run against PostgreSQL in production and SQLite in the test suite — no test-only model duplication.
+- Read-through Redis caching for expensive/frequently-read project and task data, invalidated explicitly by the service layer on writes (cache-aside pattern).
+- Append-only task activity log (`task_activities`) separate from the global `audit_logs` table: the former is a user-facing history feed per task; the latter is an internal, admin-facing security/compliance trail across all resource types.
+- Centralized exception hierarchy (`AppError` and subclasses) mapped to HTTP status codes in one place, so route handlers raise domain errors (`NotFoundError`, `ConflictError`, ...) instead of constructing `HTTPException` ad hoc.
 
 ## Entity-Relationship Diagram
 
@@ -197,15 +197,15 @@ All endpoints are versioned under `/api/v1`. Full interactive documentation is a
 | POST | `/auth/logout` | Revoke a refresh token | — |
 | POST | `/auth/password-reset/request` | Request a password reset (mocked) | — |
 | POST | `/auth/password-reset/confirm` | Confirm a password reset | — |
-| GET | `/auth/me` | Get the current user | ✓ |
-| GET | `/users/me` | Get own profile | ✓ |
-| PATCH | `/users/me` | Update own profile | ✓ |
+| GET | `/auth/me` | Get the current user |  |
+| GET | `/users/me` | Get own profile |  |
+| PATCH | `/users/me` | Update own profile |  |
 | GET | `/users` | List all users | Admin |
 | GET | `/users/{id}` | Get a user by ID | Admin |
 | PATCH | `/users/{id}/role` | Change a user's role | Admin |
 | DELETE | `/users/{id}` | Deactivate a user | Admin |
-| POST | `/projects` | Create a project | ✓ |
-| GET | `/projects` | List visible projects (paginated) | ✓ |
+| POST | `/projects` | Create a project |  |
+| GET | `/projects` | List visible projects (paginated) |  |
 | GET | `/projects/{id}` | Get project detail | Member/Admin |
 | PATCH | `/projects/{id}` | Update a project | Owner/Admin |
 | DELETE | `/projects/{id}` | Delete a project | Owner/Admin |

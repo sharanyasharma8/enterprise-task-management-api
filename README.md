@@ -1,6 +1,6 @@
 # Enterprise Task Management API
 
-A production-grade, async task management backend built with FastAPI, PostgreSQL, Redis, and Celery. Designed as a realistic internal enterprise service: role-based access control, project/task/comment workflows, activity history, audit logging, caching, background jobs, and full test coverage.
+An enterprise-style asynchronous task management backend built with FastAPI, PostgreSQL, Redis, and Celery. Designed as a realistic internal enterprise service: role-based access control, project/task/comment workflows, activity history, audit logging, caching, background jobs, and full test coverage.
 
 ## Stack
 
